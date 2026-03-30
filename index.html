@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>İlayda'ya Özel Gün Takip Uygulaması</title>
+    <style>
+      :root {
+        --bg: #2a1021;
+        --card: #3a1530;
+        --text: #ffeaf6;
+        --muted: #efb8d7;
+        --accent: #ff73c5;
+        --accent2: #ff4ea3;
+        --accent3: #ffc1df;
+        --danger: #ff6b6b;
+        --good: #5dff9a;
+        --border: rgba(255, 255, 255, 0.08);
+        --shadowGlow: 0 0 0 1px rgba(93, 214, 255, 0.10) inset, 0 18px 60px rgba(0, 0, 0, 0.30);
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial,
+          "Apple Color Emoji", "Segoe UI Emoji";
+        background:
+          radial-gradient(900px 520px at 15% 0%, rgba(255, 78, 163, 0.30), transparent 60%),
+          radial-gradient(900px 520px at 80% 10%, rgba(255, 115, 197, 0.24), transparent 55%),
+          radial-gradient(1000px 600px at 20% 0%, #5c1f47, var(--bg));
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 16px 56px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 6px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .sub {
+        color: var(--muted);
+        margin-bottom: 18px;
+        line-height: 1.35;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 14px;
+      }
+      .grid2 {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 840px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background:
+          radial-gradient(700px 260px at 30% 0%, rgba(93, 214, 255, 0.12), transparent 55%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: var(--shadowGlow);
+      }
+      .deadline {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(93, 214, 255, 0.12);
+        border: 1px solid rgba(93, 214, 255, 0.25);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .sectionTitle {
+        font-weight: 1000;
+        font-size: 14px;
+        letter-spacing: 0.2px;
+        margin-bottom: 8px;
+        color: rgba(255, 255, 255, 0.92);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sectionTitle::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        box-shadow: 0 0 18px rgba(93, 214, 255, 0.35);
+      }
+      .divider {
+        margin-top: 14px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.0), rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.0));
+      }
+      .countdown {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 520px) {
+        .countdown {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .timeBox {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .timeVal {
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+      .timeLbl {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      }
+      .metric {
+        display: grid;
+        gap: 6px;
+      }
+      .metric .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .metric .value {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .bar {
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        overflow: hidden;
+        margin-top: 10px;
+      }
+      .bar > div {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, rgba(93, 214, 255, 0.95), rgba(93, 255, 154, 0.95));
+        border-right: 1px solid rgba(255, 255, 255, 0.35);
+      }
+      .small {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+        margin-top: 10px;
+      }
+      .warn {
+        color: #ffd28a;
+      }
+      .list {
+        margin-top: 10px;
+        max-height: 140px;
+        overflow: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.15);
+      }
+      .listItem {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+      }
+      .listItem:last-child {
+        border-bottom: none;
+      }
+      .listItem .d {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .listItem .n {
+        font-weight: 700;
+      }
+      button {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      button:hover {
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .footerActions {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .statusLine {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      a { color: var(--accent); }
+
+      .detailGrid {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 520px) {
+        .detailGrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .detailItem {
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.03);
+        padding: 10px 12px;
+      }
+      .detailLabel {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .detailValue {
+        margin-top: 6px;
+        font-size: 16px;
+        font-weight: 1000;
+        letter-spacing: 0.15px;
+      }
+      .kpiGrid3 {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 680px) {
+        .kpiGrid3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .kpiBox {
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.03);
+        padding: 10px 12px;
+      }
+      .kpiBox .label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .kpiBox .value {
+        margin-top: 6px;
+        font-size: 18px;
+        font-weight: 1000;
+      }
+      .remainingHighlight {
+        margin-top: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 196, 224, 0.48);
+        background: linear-gradient(120deg, rgba(255, 78, 163, 0.32), rgba(255, 150, 206, 0.22));
+        padding: 12px 14px;
+        box-shadow: 0 0 0 1px rgba(255, 185, 220, 0.24) inset;
+      }
+      .remainingHighlight .label {
+        color: #ffdff0;
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .remainingHighlight .value {
+        margin-top: 6px;
+        font-size: 30px;
+        font-weight: 1000;
+        color: #fff1f8;
+        line-height: 1;
+      }
+      .twoSubLists {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (max-width: 680px) {
+        .twoSubLists {
+          grid-template-columns: 1fr;
+        }
+      }
+      .subCard {
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(0, 0, 0, 0.10);
+        padding: 12px;
+      }
+      .subCardTitle {
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 1000;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+      .workdayChips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(93, 214, 255, 0.24);
+        background: rgba(93, 214, 255, 0.10);
+        color: rgba(196, 247, 255, 0.98);
+        font-weight: 1000;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .chip.last {
+        border: 1px solid rgba(41, 245, 154, 0.22);
+        background: rgba(41, 245, 154, 0.10);
+        color: rgba(182, 255, 221, 0.98);
+      }
+      .importantReminder {
+        margin-top: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 95, 170, 0.45);
+        background: linear-gradient(90deg, rgba(255, 78, 163, 0.22), rgba(255, 160, 210, 0.18));
+        padding: 12px 14px;
+        box-shadow: 0 0 0 1px rgba(255, 115, 197, 0.20) inset;
+      }
+      .importantReminder .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 1000;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        color: #ffd7ea;
+        background: rgba(255, 78, 163, 0.26);
+        border: 1px solid rgba(255, 135, 195, 0.45);
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+      .importantReminder .title {
+        margin-top: 8px;
+        font-size: 17px;
+        font-weight: 1000;
+        color: #ffeaf6;
+      }
+      .importantReminder .desc {
+        margin-top: 4px;
+        font-size: 13px;
+        color: #ffd7ea;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>İlayda'ya Özel Gün Takip Uygulaması</h1>
+      <div class="sub">
+        Deadline: <span id="deadlineText" class="pill"></span>
+        <div style="height: 6px"></div>
+        Başlangıç: <span id="startText" class="pill" style="background: rgba(255, 255, 255, 0.06); color: var(--text);"></span>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <div class="deadline">
+            <div>
+              <div style="font-weight: 900; font-size: 14px; color: var(--muted); margin-bottom: 6px;">
+                Canlı geri sayım
+              </div>
+              <div style="font-size: 26px; font-weight: 1000; letter-spacing: 0.3px;">
+                <span id="countdownHeadline">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="countdown">
+            <div class="timeBox">
+              <div id="cDays" class="timeVal">0</div>
+              <div class="timeLbl">Gün</div>
+            </div>
+            <div class="timeBox">
+              <div id="cHours" class="timeVal">0</div>
+              <div class="timeLbl">Saat</div>
+            </div>
+            <div class="timeBox">
+              <div id="cMinutes" class="timeVal">0</div>
+              <div class="timeLbl">Dakika</div>
+            </div>
+            <div class="timeBox">
+              <div id="cSeconds" class="timeVal">0</div>
+              <div class="timeLbl">Saniye</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="metric">
+              <div class="label">Bugünün günü</div>
+              <div class="value" id="todayDow">—</div>
+            </div>
+            <div class="metric" style="text-align: right">
+              <div class="label">Bugün itibariyle (çalışma günü)</div>
+              <div class="value" id="elapsedWorkingDays">—</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="detailGrid" aria-label="today status">
+            <div class="detailItem">
+              <div class="detailLabel">Bugün çalışma günü</div>
+              <div class="detailValue" id="todayWorkingState">—</div>
+            </div>
+            <div class="detailItem">
+              <div class="detailLabel">Bugün tarih</div>
+              <div class="detailValue" id="todayYMD">—</div>
+            </div>
+            <div class="detailItem">
+              <div class="detailLabel">Hafta sonu mu?</div>
+              <div class="detailValue" id="todayIsWeekend">—</div>
+            </div>
+            <div class="detailItem">
+              <div class="detailLabel">Resmi tatil mi?</div>
+              <div class="detailValue" id="todayIsHoliday">—</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 14px;">
+            <div class="metric">
+              <div class="label">Son çalışma günü</div>
+              <div class="value" id="prevWorkingDay">—</div>
+            </div>
+            <div class="metric" style="text-align: right">
+              <div class="label">Sonraki çalışma günü</div>
+              <div class="value" id="nextWorkingDay">—</div>
+            </div>
+          </div>
+
+          <div class="small">
+            Not: Yüzde hesabı <b>hafta sonu</b> (Cumartesi/Pazar) ve <b>resmi tatiller</b> çalışma günü sayılmayacak şekilde
+            yapılır. Resmi tatiller için kamu API'si kullanılır.
+          </div>
+        </section>
+
+        <aside class="card">
+          <div style="font-weight: 1000; margin-bottom: 6px;">İlerleme yüzdesi</div>
+          <div style="color: var(--muted); font-size: 12px; line-height: 1.35;">
+            `16 Şubat 2026` ile `07 Haziran 2026` arası çalışma günleri üzerinden hesaplanır.
+          </div>
+
+          <div style="margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline;">
+              <div style="font-size: 28px; font-weight: 1000;">
+                <span id="pctText">0%</span>
+              </div>
+              <div style="color: var(--muted); font-size: 12px; font-weight: 800;">
+                Tamamlandı
+              </div>
+            </div>
+
+            <div class="bar" aria-label="progress bar">
+              <div id="pctBar"></div>
+            </div>
+
+            <div class="row" style="margin-top: 16px;">
+              <div class="metric">
+                <div class="label">Toplam çalışma günü</div>
+                <div class="value" id="totalWorkingDays">—</div>
+              </div>
+              <div class="metric" style="text-align: right">
+                <div class="label">Dayanman gereken kalan gün</div>
+                <div class="value" id="remainingWorkingDays">—</div>
+              </div>
+            </div>
+            <div class="remainingHighlight">
+              <div class="label">Dayanman gereken kalan gun (Bugunden sonra)</div>
+              <div class="value" id="remainingWorkingDaysCard">—</div>
+            </div>
+
+            <div class="kpiGrid3" aria-label="excluded breakdown">
+              <div class="kpiBox">
+                <div class="label">Hafta sonu günleri</div>
+                <div class="value" id="weekendTotalExcluded">—</div>
+              </div>
+              <div class="kpiBox">
+                <div class="label">Resmi tatil günleri</div>
+                <div class="value" id="holidayTotalExcluded">—</div>
+              </div>
+              <div class="kpiBox">
+                <div class="label">Hafta sonu + Resmi tatil (çakışan)</div>
+                <div class="value" id="overlapWeekendHoliday">—</div>
+              </div>
+            </div>
+
+            <div class="statusLine" id="holidayStatus">Resmi tatiller yükleniyor…</div>
+            <div class="footerActions">
+              <button id="refreshBtn" type="button">Resmi tatilleri yeniden yükle</button>
+            </div>
+
+            <div class="small warn" id="fallbackHint" style="display: none;">
+              Resmi tatil API'si erişilemedi. Bu durumda sadece hafta sonları engellenir; Kurban Bayramı ise manuel eklendi.
+            </div>
+
+            <div style="margin-top: 10px; color: var(--muted); font-size: 12px; font-weight: 800;">
+              Bu aralıktaki resmi tatiller
+            </div>
+            <div class="list" id="holidayList" aria-label="holiday list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="sectionTitle">Yakın Çalışma Günleri</div>
+          <div class="importantReminder" aria-label="important reminder">
+            <span class="tag">Cok Onemli</span>
+            <div class="title">4 Mart Cumartesi</div>
+            <div class="desc">Bu tarih icin ozel hatirlatma: lutfen kesinlikle unutma.</div>
+          </div>
+          <div class="twoSubLists">
+            <div class="subCard">
+              <div class="subCardTitle">Önümüzdeki 10 Çalışma Günü</div>
+              <div id="nextWorkdays" class="workdayChips">—</div>
+            </div>
+            <div class="subCard">
+              <div class="subCardTitle">Son 10 Çalışma Günü</div>
+              <div id="lastWorkdays" class="workdayChips">—</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="sectionTitle">Detay Özeti</div>
+          <div class="kpiGrid3" style="grid-template-columns: 1fr;">
+            <div class="kpiBox">
+              <div class="label">Aralıktaki toplam gün (hafta sonu + tatil dahil)</div>
+              <div class="value" id="totalDaysInclusive">—</div>
+            </div>
+            <div class="kpiBox" style="margin-top:10px;">
+              <div class="label">Çalışmayan günler toplamı</div>
+              <div class="value" id="excludedTotal">—</div>
+            </div>
+            <div class="kpiBox" style="margin-top:10px;">
+              <div class="label">Bugün çalışma günü sırası</div>
+              <div class="value" id="todayWorkingOrder">—</div>
+            </div>
+          </div>
+
+          <div class="small" style="margin-top: 10px;">
+            Yüzde, <b>çalışma günü</b> sırasına göre hesaplanır:
+            <span id="pctExplain" style="color: var(--text); font-weight: 900;">—</span>.
+          </div>
+        </aside>
+      </div>
+
+      <div class="small" style="margin-top: 14px;">
+        Resmi tatil kaynağı: <a href="https://date.nager.at/" target="_blank" rel="noreferrer">Nager.Date</a>
+        (ülke kodu değiştirilebilir). İstersen bu dosyeyi kullanırken `COUNTRY_CODE` değerini güncelleyebilirsin.
+      </div>
+    </div>
+
+    <script>
+      // ========= CONFIG =========
+      const COUNTRY_CODE = "TR"; // Hangi ülkenin resmi tatilleri?
+      const START_DATE = { y: 2026, m: 2, d: 16 }; // 16 Şubat 2026
+      const END_DATE = { y: 2026, m: 6, d: 7 }; // 07 Haziran 2026
+      // Geri sayım bitişi: yerel saat ile (varsayılan: gün sonu)
+      const END_DEADLINE_LOCAL_TIME = { h: 23, min: 59, s: 59 };
+      // ==========================
+
+      const TR_DOW = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+      const el = (id) => document.getElementById(id);
+
+      let cachedHolidayIsoSet = null;
+      let cachedHolidayDetails = [];
+
+      // Nager.Date "TR" için Kurban Bayramı kaydı vermeyebiliyor.
+      // Bu nedenle belirtilen aralıkta manuel ekleme yapıyoruz (tam gün).
+      const MANUAL_HOLIDAYS_TR_2026 = [
+        { iso: "2026-05-27", name: "Kurban Bayramı (1. Gün)" },
+        { iso: "2026-05-28", name: "Kurban Bayramı (2. Gün)" },
+        { iso: "2026-05-29", name: "Kurban Bayramı (3. Gün)" },
+        { iso: "2026-05-30", name: "Kurban Bayramı (4. Gün)" },
+      ];
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function toISODateUTC(y, m1, d) {
+        // m1: 1-12 (Ocak=1)
+        const dt = new Date(Date.UTC(y, m1 - 1, d, 0, 0, 0));
+        const yyyy = dt.getUTCFullYear();
+        const mm = pad2(dt.getUTCMonth() + 1);
+        const dd = pad2(dt.getUTCDate());
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function utcMiddayDate(y, m1, d) {
+        // Gün sayımı için UTC tabanlı gün: timezone kaymalarına daha dayanıklı.
+        return new Date(Date.UTC(y, m1 - 1, d, 12, 0, 0));
+      }
+
+      function localYMD(date) {
+        return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
+      }
+
+      function isWeekendUTC(dateUTC) {
+        // 0=Sun ... 6=Sat
+        const dow = dateUTC.getUTCDay();
+        return dow === 0 || dow === 6;
+      }
+
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function formatTurkishDate({ y, m, d }) {
+        return `${pad2(d)}.${pad2(m)}.${y}`;
+      }
+
+      function msUntilDeadline() {
+        const dl = new Date(
+          END_DATE.y,
+          END_DATE.m - 1,
+          END_DATE.d,
+          END_DEADLINE_LOCAL_TIME.h,
+          END_DEADLINE_LOCAL_TIME.min,
+          END_DEADLINE_LOCAL_TIME.s
+        );
+        return dl.getTime() - Date.now();
+      }
+
+      function turkishDowFromLocal(date) {
+        return TR_DOW[date.getDay()];
+      }
+
+      async function fetchPublicHolidays(year, countryCode) {
+        // Nager.Date: /api/v3/PublicHolidays/{year}/{countryCode}
+        const url = `https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        // data: { date: "2026-01-01", localName: "...", name: "...", ...}
+        return data.map((x) => ({
+          iso: x.date, // YYYY-MM-DD
+          name: x.localName || x.name || "Resmi tatil",
+        }));
+      }
+
+      function dateRangeToWorkingDays(startUTC, endUTC, holidayIsoSet) {
+        // startUTC/endUTC: UTC tabanlı Date (gün sayımı için)
+        // inclusive: iki uç dahil
+        const startMs = startUTC.getTime();
+        const endMs = endUTC.getTime();
+        let total = 0;
+        let days = []; // kontrol/debug için kullanıyoruz
+
+        for (let t = startMs; t <= endMs; t += MS_PER_DAY) {
+          const cur = new Date(t);
+          const iso = toISODateUTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, cur.getUTCDate());
+          const isHoliday = holidayIsoSet.has(iso);
+          const isWkend = isWeekendUTC(cur);
+          if (!isHoliday && !isWkend) {
+            total += 1;
+            days.push(iso);
+          }
+        }
+        return { total, workingDaysISO: days };
+      }
+
+      function analyzeWorkingRange(startUTC, endUTC, holidayIsoSet) {
+        // Tek turda hem çalışma günlerini hem de kırılımı hesaplar.
+        const startMs = startUTC.getTime();
+        const endMs = endUTC.getTime();
+        let workingDaysISO = [];
+        let weekendTotalExcluded = 0;
+        let holidayTotalExcluded = 0;
+        let overlapWeekendHoliday = 0;
+        let totalDaysInclusive = 0;
+
+        for (let t = startMs; t <= endMs; t += MS_PER_DAY) {
+          const cur = new Date(t);
+          const iso = toISODateUTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, cur.getUTCDate());
+          const isHoliday = holidayIsoSet.has(iso);
+          const isWkend = isWeekendUTC(cur);
+          totalDaysInclusive += 1;
+
+          if (isWkend) weekendTotalExcluded += 1;
+          if (isHoliday) holidayTotalExcluded += 1;
+
+          if (!isHoliday && !isWkend) {
+            workingDaysISO.push(iso);
+          } else if (isHoliday && isWkend) {
+            overlapWeekendHoliday += 1;
+          }
+        }
+
+        return {
+          workingDaysISO,
+          workingDaysCount: workingDaysISO.length,
+          weekendTotalExcluded,
+          holidayTotalExcluded,
+          overlapWeekendHoliday,
+          totalDaysInclusive,
+        };
+      }
+
+      function countElapsedWorkingDays(startUTC, endUTC, holidayIsoSet, elapsedUTC) {
+        // elapsedUTC: startUTC<=elapsedUTC<=endUTC arası (dışarıda ise clamp edilir)
+        const startMs = startUTC.getTime();
+        const endMs = endUTC.getTime();
+        const eMs = clamp(elapsedUTC.getTime(), startMs, endMs);
+        let count = 0;
+
+        for (let t = startMs; t <= eMs; t += MS_PER_DAY) {
+          const cur = new Date(t);
+          const iso = toISODateUTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, cur.getUTCDate());
+          const isHoliday = holidayIsoSet.has(iso);
+          const isWkend = isWeekendUTC(cur);
+          if (!isHoliday && !isWkend) count += 1;
+        }
+        return count;
+      }
+
+      function isoToYMD(iso) {
+        const [y, m, d] = iso.split("-").map((x) => Number(x));
+        return { y, m, d };
+      }
+
+      function turkishDowFromISO(iso) {
+        const { y, m, d } = isoToYMD(iso);
+        const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        return TR_DOW[dt.getUTCDay()];
+      }
+
+      function buildHolidayListItems(holidays) {
+        // holidays: {iso, name}
+        const list = el("holidayList");
+        list.innerHTML = "";
+        if (!holidays.length) {
+          const empty = document.createElement("div");
+          empty.className = "listItem";
+          empty.innerHTML = `<div class="d">—</div><div class="n">Bu aralıkta tatil bulunamadı</div>`;
+          list.appendChild(empty);
+          return;
+        }
+        for (const h of holidays) {
+          const item = document.createElement("div");
+          item.className = "listItem";
+          item.innerHTML = `<div class="d">${h.iso}</div><div class="n">${h.name}</div>`;
+          list.appendChild(item);
+        }
+      }
+
+      function buildWorkdayChips(containerId, isoList, chipClass) {
+        // chipClass: "" veya "last"
+        const container = el(containerId);
+        container.innerHTML = "";
+        if (!isoList.length) {
+          container.textContent = "—";
+          return;
+        }
+        for (const iso of isoList) {
+          const ymd = isoToYMD(iso);
+          const chip = document.createElement("div");
+          chip.className = `chip ${chipClass || ""}`.trim();
+          chip.textContent = `${formatTurkishDate(ymd)} (${turkishDowFromISO(iso)})`;
+          container.appendChild(chip);
+        }
+      }
+
+      function updateCountdown() {
+        const msLeft = msUntilDeadline();
+        const headline = el("countdownHeadline");
+        const cDays = el("cDays");
+        const cHours = el("cHours");
+        const cMinutes = el("cMinutes");
+        const cSeconds = el("cSeconds");
+
+        if (msLeft <= 0) {
+          headline.textContent = "Süre doldu";
+          cDays.textContent = "0";
+          cHours.textContent = "0";
+          cMinutes.textContent = "0";
+          cSeconds.textContent = "0";
+          return;
+        }
+
+        const totalSeconds = Math.floor(msLeft / 1000);
+        const days = Math.floor(totalSeconds / (24 * 60 * 60));
+        const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
+        const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
+        const seconds = totalSeconds % 60;
+
+        headline.textContent = "Kurtulmana";
+        cDays.textContent = String(days);
+        cHours.textContent = pad2(hours);
+        cMinutes.textContent = pad2(minutes);
+        cSeconds.textContent = pad2(seconds);
+      }
+
+      async function recomputeWorkingProgress(holidayIsoSet, holidayDetails) {
+        const startUTC = utcMiddayDate(START_DATE.y, START_DATE.m, START_DATE.d);
+        const endUTC = utcMiddayDate(END_DATE.y, END_DATE.m, END_DATE.d);
+
+        const todayLocal = new Date();
+        const todayYMD = localYMD(todayLocal);
+        const todayUTC = utcMiddayDate(todayYMD.y, todayYMD.m, todayYMD.d);
+
+        const todayIso = toISODateUTC(todayYMD.y, todayYMD.m, todayYMD.d);
+        const todayIsWeekend = isWeekendUTC(todayUTC);
+        const todayIsHoliday = holidayIsoSet.has(todayIso);
+        const todayIsWorking = !todayIsWeekend && !todayIsHoliday;
+
+        const analysis = analyzeWorkingRange(startUTC, endUTC, holidayIsoSet);
+        const total = analysis.workingDaysCount;
+
+        // Bugün dahil çalışma günü sayısı
+        let elapsed = 0;
+        for (const iso of analysis.workingDaysISO) {
+          if (iso <= todayIso) elapsed += 1;
+          else break;
+        }
+        const remaining = Math.max(0, total - elapsed);
+
+        const pct = total === 0 ? 100 : (elapsed / total) * 100;
+        const pctClamped = clamp(pct, 0, 100);
+
+        // Sağ / yüzde alanları
+        el("pctText").textContent = `${pctClamped.toFixed(2)}%`;
+        el("pctBar").style.width = `${pctClamped}%`;
+        el("totalWorkingDays").textContent = String(total);
+        el("remainingWorkingDays").textContent = String(remaining);
+        el("remainingWorkingDaysCard").textContent = String(remaining);
+        el("elapsedWorkingDays").textContent = `${elapsed} geçti / ${total} toplam`;
+
+        // Sol / bugünün durumu
+        el("todayDow").textContent = turkishDowFromLocal(todayLocal);
+        el("todayWorkingState").textContent = todayIsWorking
+          ? "Çalışma günü"
+          : todayIsHoliday
+            ? "Resmi tatil"
+            : todayIsWeekend
+              ? "Hafta sonu"
+              : "Çalışmıyor";
+        el("todayYMD").textContent = formatTurkishDate(todayYMD);
+        el("todayIsWeekend").textContent = todayIsWeekend ? "Evet" : "Hayır";
+        el("todayIsHoliday").textContent = todayIsHoliday ? "Evet" : "Hayır";
+
+        const prevIso = elapsed > 0 ? analysis.workingDaysISO[elapsed - 1] : null;
+        const nextIso = elapsed < total ? analysis.workingDaysISO[elapsed] : null;
+        el("prevWorkingDay").textContent = prevIso
+          ? `${formatTurkishDate(isoToYMD(prevIso))} (${turkishDowFromISO(prevIso)})`
+          : "—";
+        el("nextWorkingDay").textContent = nextIso
+          ? `${formatTurkishDate(isoToYMD(nextIso))} (${turkishDowFromISO(nextIso)})`
+          : "—";
+
+        // Gün kırılımları
+        el("weekendTotalExcluded").textContent = String(analysis.weekendTotalExcluded);
+        el("holidayTotalExcluded").textContent = String(analysis.holidayTotalExcluded);
+        el("overlapWeekendHoliday").textContent = String(analysis.overlapWeekendHoliday);
+
+        const excludedTotal = analysis.totalDaysInclusive - analysis.workingDaysCount;
+        el("totalDaysInclusive").textContent = String(analysis.totalDaysInclusive);
+        el("excludedTotal").textContent = String(excludedTotal);
+
+        // Bugün çalışma günü sırası (aralık içindeyse)
+        let todayOrderText = "—";
+        const inRange = todayUTC.getTime() >= startUTC.getTime() && todayUTC.getTime() <= endUTC.getTime();
+        if (inRange && todayIsWorking) {
+          const idx = analysis.workingDaysISO.indexOf(todayIso);
+          if (idx >= 0) todayOrderText = `${idx + 1}/${total}`;
+        }
+        el("todayWorkingOrder").textContent = todayOrderText;
+        el("pctExplain").textContent = `${elapsed}/${total} çalışma günü tamamlandı.`;
+
+        // Yakın çalışma günü listeleri
+        const nextList = analysis.workingDaysISO.slice(elapsed, elapsed + 10);
+        const lastList = analysis.workingDaysISO.slice(Math.max(0, elapsed - 10), elapsed);
+        buildWorkdayChips("nextWorkdays", nextList, "");
+        buildWorkdayChips("lastWorkdays", lastList, "last");
+
+        buildHolidayListItems(holidayDetails);
+      }
+
+      async function loadHolidaysAndRender() {
+        el("holidayStatus").textContent = "Resmi tatiller yükleniyor…";
+        el("fallbackHint").style.display = "none";
+        const startYear = Math.min(START_DATE.y, END_DATE.y);
+        const endYear = Math.max(START_DATE.y, END_DATE.y);
+
+        const startUTC = utcMiddayDate(START_DATE.y, START_DATE.m, START_DATE.d);
+        const endUTC = utcMiddayDate(END_DATE.y, END_DATE.m, END_DATE.d);
+        const startIso = toISODateUTC(START_DATE.y, START_DATE.m, START_DATE.d);
+        const endIso = toISODateUTC(END_DATE.y, END_DATE.m, END_DATE.d);
+
+        const holidayIsoSet = new Set();
+        let details = [];
+
+        try {
+          for (let year = startYear; year <= endYear; year++) {
+            const res = await fetchPublicHolidays(year, COUNTRY_CODE);
+            details = details.concat(res);
+          }
+
+          // sadece ilgili aralık
+          const filtered = details.filter((h) => h.iso >= startIso && h.iso <= endIso);
+
+          // Manuel kurban eklemesi (gerekiyorsa)
+          const manual =
+            COUNTRY_CODE === "TR" && START_DATE.y === 2026 && END_DATE.y === 2026
+              ? MANUAL_HOLIDAYS_TR_2026
+              : [];
+          const manualFiltered = manual.filter((h) => h.iso >= startIso && h.iso <= endIso);
+          const merged = filtered
+            .concat(manualFiltered.filter((mh) => !filtered.some((f) => f.iso === mh.iso)))
+            .sort((a, b) => a.iso.localeCompare(b.iso));
+
+          holidayIsoSet.clear();
+          for (const h of merged) holidayIsoSet.add(h.iso);
+
+          cachedHolidayIsoSet = holidayIsoSet;
+          cachedHolidayDetails = merged;
+
+          el("holidayStatus").textContent = `Ülke: ${COUNTRY_CODE} • ${merged.length} tatil kullanıldı (${filtered.length} API + ${merged.length - filtered.length} manuel).`;
+
+          await recomputeWorkingProgress(holidayIsoSet, merged);
+        } catch (err) {
+          const manual =
+            COUNTRY_CODE === "TR" && START_DATE.y === 2026 && END_DATE.y === 2026
+              ? MANUAL_HOLIDAYS_TR_2026
+              : [];
+          const manualFiltered = manual.filter((h) => h.iso >= startIso && h.iso <= endIso);
+
+          cachedHolidayIsoSet = new Set(manualFiltered.map((h) => h.iso));
+          cachedHolidayDetails = manualFiltered;
+
+          el("holidayStatus").textContent = `Resmi tatiller alınamadı (${String(err.message || err)}). Manuel ek tatil: ${manualFiltered.length}.`;
+          el("fallbackHint").style.display = "block";
+          await recomputeWorkingProgress(cachedHolidayIsoSet, manualFiltered);
+        }
+      }
+
+      function initTexts() {
+        el("deadlineText").textContent = `07.06.2026`;
+        el("startText").textContent = `16.02.2026`;
+      }
+
+      el("refreshBtn").addEventListener("click", () => loadHolidaysAndRender());
+
+      initTexts();
+      updateCountdown();
+      loadHolidaysAndRender();
+      setInterval(updateCountdown, 1000);
+
+      // Resmi tatiller API'sini tekrar çekmeden günlük bazlı hesapları güncelle.
+      setInterval(() => {
+        if (!cachedHolidayIsoSet) return;
+        recomputeWorkingProgress(cachedHolidayIsoSet, cachedHolidayDetails);
+      }, 30000);
+    </script>
+  </body>
+</html>
+
